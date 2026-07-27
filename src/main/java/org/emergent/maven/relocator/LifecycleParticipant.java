@@ -20,18 +20,21 @@ import org.eclipse.aether.graph.DependencyNode;
  * Rewrites project dependencies according to the replacement rules configured on this plugin. Runs
  * automatically when the plugin is declared with {@code <extensions>true</extensions>}: after all project
  * models are read but before any resolution, so the whole build sees the replaced dependencies.
+ *
+ * <p>Transitively acquired dependencies are always replaced; declared (direct) dependencies unless
+ * {@code <replaceDirect>false</replaceDirect>} is configured.
  */
 @Named("relocator-lifecycle-participant")
 @Singleton
 @Slf4j
-public class RelocatorLifecycleParticipant extends AbstractMavenLifecycleParticipant {
+public class LifecycleParticipant extends AbstractMavenLifecycleParticipant {
 
     public static final String APPLIED_CONTEXT_KEY = "relocator.applied";
 
     private final ProjectDependenciesResolver resolver;
 
     @Inject
-    public RelocatorLifecycleParticipant(ProjectDependenciesResolver resolver) {
+    public LifecycleParticipant(ProjectDependenciesResolver resolver) {
         this.resolver = resolver;
     }
 
@@ -58,7 +61,14 @@ public class RelocatorLifecycleParticipant extends AbstractMavenLifecyclePartici
         if (rules.isEmpty()) {
             return;
         }
-        List<String> applied = new ArrayList<>(Replacer.replaceDirect(project.getModel(), rules));
+        List<String> applied = new ArrayList<>();
+        if (ConfigParser.isDirectReplacementEnabled(project)) {
+            applied.addAll(Replacer.replaceDirect(project.getModel(), rules));
+        } else {
+            log.debug(
+                    "relocator: direct dependency replacement is disabled in {} (<{}>)",
+                    project.getArtifactId(), ConfigParser.REPLACE_DIRECT_ELEMENT);
+        }
         DependencyNode graph = collectDependencyGraph(session, project);
         if (graph != null) {
             applied.addAll(Replacer.replaceTransitive(project.getModel(), graph, rules));

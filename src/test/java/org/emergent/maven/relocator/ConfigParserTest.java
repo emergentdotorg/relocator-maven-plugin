@@ -54,6 +54,36 @@ class ConfigParserTest {
             .hasMessageContaining("<target>");
     }
 
+    @Test
+    void directReplacementIsEnabledByDefault() {
+        MavenProject project = projectWithConfiguration(configuration(
+            replacement("log4j:log4j", "ch.qos.reload4j:reload4j:1.2.26")));
+
+        assertThat(ConfigParser.isDirectReplacementEnabled(project)).isTrue();
+    }
+
+    @Test
+    void directReplacementIsDisabledByFlag() {
+        Xpp3Dom configuration = configuration(replacement("log4j:log4j", "ch.qos.reload4j:reload4j:1.2.26"));
+        configuration.addChild(replaceDirect(" false "));
+
+        assertThat(ConfigParser.isDirectReplacementEnabled(projectWithConfiguration(configuration))).isFalse();
+    }
+
+    @Test
+    void directReplacementStaysEnabledOnTrueFlag() {
+        Xpp3Dom configuration = configuration(replacement("log4j:log4j", "ch.qos.reload4j:reload4j:1.2.26"));
+        configuration.addChild(replaceDirect("true"));
+
+        assertThat(ConfigParser.isDirectReplacementEnabled(projectWithConfiguration(configuration))).isTrue();
+    }
+
+    @Test
+    void directReplacementIsEnabledWithoutPluginOrConfiguration() {
+        assertThat(ConfigParser.isDirectReplacementEnabled(new MavenProject())).isTrue();
+        assertThat(ConfigParser.isDirectReplacementEnabled(projectWithConfiguration(null))).isTrue();
+    }
+
     private static MavenProject projectWithConfiguration(Xpp3Dom configuration) {
         Plugin plugin = new Plugin();
         plugin.setGroupId(ConfigParser.PLUGIN_GROUP_ID);
@@ -74,6 +104,12 @@ class ConfigParserTest {
         Xpp3Dom configuration = new Xpp3Dom("configuration");
         configuration.addChild(replacements);
         return configuration;
+    }
+
+    private static Xpp3Dom replaceDirect(String value) {
+        Xpp3Dom element = new Xpp3Dom(ConfigParser.REPLACE_DIRECT_ELEMENT);
+        element.setValue(value);
+        return element;
     }
 
     private static Xpp3Dom replacement(String fromValue, String toValue) {
