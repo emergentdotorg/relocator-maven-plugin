@@ -33,13 +33,17 @@ a declared dependency — e.g., declare `junit-jupiter-api`/`-engine` separately
 All logic lives in one package, `org.emergent.maven.relocator`. The essential mechanism spans
 several pieces that must stay consistent:
 
-- **`ChangelingLifecycleParticipant`** is the entry point. Because the consuming project declares the
+- **`LifecycleParticipant`** is the entry point. Because the consuming project declares the
   plugin with `<extensions>true</extensions>`, Maven loads the plugin realm as a build extension
   and invokes this `AbstractMavenLifecycleParticipant` at `afterProjectsRead` — after models are
   interpolated, before any resolution — where mutating `project.getModel()` reliably changes what
   the whole build resolves. It runs two passes per project via **`Replacer`**:
   1. *Direct pass*: rewrites matching declared `Dependency` objects in place (GAV swapped,
-     scope/type/classifier/optional/exclusions preserved).
+     scope/type/classifier/optional/exclusions preserved). Opt-out — the plugin configuration can set
+     `<replaceDirect>false</replaceDirect>` (`ConfigParser.isDirectReplacementEnabled`) to skip this
+     pass and replace only transitively acquired artifacts. The default is on. Absence of the element
+     means enabled; a present value is parsed as a boolean, matching how Maven's converter feeds the
+     mirrored `ListMojo` parameter.
   2. *Transitive pass*: collects the dependency graph through the injected
      `ProjectDependenciesResolver` using a reject-all `DependencyFilter` (the collection reads POM
      metadata only, no jar downloads — keep it that way). For rules matched at depth ≥ 2 it adds
@@ -58,7 +62,7 @@ several pieces that must stay consistent:
   bean. Both funnel into `ReplacementRule`/`Coordinates` (matching and validation). A schema change
   must touch both paths.
 - The participant stashes applied-replacement summaries in a project context value
-  (`ChangelingLifecycleParticipant.APPLIED_CONTEXT_KEY`) which `relocator:list` reads back.
+  (`RelocatorLifecycleParticipant.APPLIED_CONTEXT_KEY`) which `relocator:list` reads back.
 
 Known limitation (documented in README, relevant when reasoning about the scope of changes): the
 rewrite affects only the in-memory model of the current build; the installed/deployed POM is the

@@ -22,6 +22,13 @@ public class ListMojo extends AbstractMojo {
     @Parameter
     private List<Replacement> replacements;
 
+    /**
+     * Whether the rules are applied to the dependencies declared in the project's own POM. Transitively
+     * acquired dependencies are replaced regardless of this setting.
+     */
+    @Parameter(defaultValue = "true")
+    private boolean replaceDirect;
+
     @Parameter(defaultValue = "${project}", readonly = true, required = true)
     private MavenProject project;
 
@@ -39,7 +46,9 @@ public class ListMojo extends AbstractMojo {
                 }
             }
         }
-        Object applied = project.getContextValue(RelocatorLifecycleParticipant.APPLIED_CONTEXT_KEY);
+        getLog().info("Direct dependency replacement is " + (replaceDirect ? "enabled" : "disabled")
+                + " (<replaceDirect>); transitive replacement is always applied.");
+        Object applied = project.getContextValue(LifecycleParticipant.APPLIED_CONTEXT_KEY);
         if (applied instanceof List<?> list) {
             if (list.isEmpty()) {
                 getLog().info("No replacements were applied to this project.");

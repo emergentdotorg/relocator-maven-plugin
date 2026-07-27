@@ -14,7 +14,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -24,4 +24,4 @@ jobs:
 
       - name: Build with Maven
         shell: bash
-        run: ./mvnw -B -ntp clean install -e -T 1C
+        run: ./mvnw -B -ntp -e clean verify -Prun-its
