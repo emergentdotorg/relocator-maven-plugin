@@ -67,7 +67,7 @@ public final class ConfigParser {
         }
         List<ReplacementRule> rules = new ArrayList<>();
         for (Xpp3Dom replacement : replacements.getChildren("replacement")) {
-            rules.add(ReplacementRule.of(childValue(replacement, "source"), childValue(replacement, "target")));
+            rules.add(ReplacementRule.of(childValue(replacement, "from"), childValue(replacement, "to")));
         }
         return List.copyOf(rules);
     }

@@ -6,14 +6,14 @@ import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException
 import org.apache.maven.artifact.versioning.VersionRange;
 
 /**
- * A single dependency replacement: artifacts matching {@code source} (exact groupId:artifactId, with an
- * optional exact version or version range) are replaced by the full {@code target} coordinates.
+ * A single dependency replacement: artifacts matching {@code from} (exact groupId:artifactId, with an
+ * optional exact version or version range) are replaced by the full {@code to} coordinates.
  */
 @Value
 public class ReplacementRule {
 
-    Coordinates source;
-    Coordinates target;
+    Coordinates from;
+    Coordinates to;
 
     public static ReplacementRule of(String sourceSpec, String targetSpec) {
         Coordinates from = Coordinates.parse(sourceSpec);
@@ -33,11 +33,11 @@ public class ReplacementRule {
     }
 
     public boolean matches(String groupId, String artifactId, String version) {
-        return source.matchesGa(groupId, artifactId) && matchesVersion(version);
+        return from.matchesGa(groupId, artifactId) && matchesVersion(version);
     }
 
     private boolean matchesVersion(String version) {
-        String spec = source.getVersion();
+        String spec = from.getVersion();
         if (spec == null) {
             return true;
         }
@@ -61,6 +61,6 @@ public class ReplacementRule {
 
     @Override
     public String toString() {
-        return source + " -> " + target;
+        return from + " -> " + to;
     }
 }

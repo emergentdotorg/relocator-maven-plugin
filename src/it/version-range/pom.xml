@@ -32,13 +32,13 @@
           <replacements>
             <!-- range does not contain 1.2.17: must NOT be applied -->
             <replacement>
-              <source>log4j:log4j:[1.0,1.2)</source>
-              <target>ch.qos.reload4j:reload4j:1.2.26</target>
+              <from>log4j:log4j:[1.0,1.2)</from>
+              <to>ch.qos.reload4j:reload4j:1.2.26</to>
             </replacement>
             <!-- range contains 2.11.0: must be applied -->
             <replacement>
-              <source>commons-io:commons-io:[2.0,2.15)</source>
-              <target>commons-io:commons-io:2.16.1</target>
+              <from>commons-io:commons-io:[2.0,2.15)</from>
+              <to>commons-io:commons-io:2.16.1</to>
             </replacement>
           </replacements>
         </configuration>

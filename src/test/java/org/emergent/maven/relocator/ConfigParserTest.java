@@ -44,14 +44,14 @@ class ConfigParserTest {
     @Test
     void failsOnIncompleteReplacement() {
         Xpp3Dom replacement = new Xpp3Dom("replacement");
-        Xpp3Dom from = new Xpp3Dom("source");
+        Xpp3Dom from = new Xpp3Dom("from");
         from.setValue("a:b");
         replacement.addChild(from);
         MavenProject project = projectWithConfiguration(configuration(replacement));
 
         assertThatThrownBy(() -> ConfigParser.rulesFor(project))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("<target>");
+            .hasMessageContaining("<to>");
     }
 
     @Test
@@ -113,9 +113,9 @@ class ConfigParserTest {
     }
 
     private static Xpp3Dom replacement(String fromValue, String toValue) {
-        Xpp3Dom from = new Xpp3Dom("source");
+        Xpp3Dom from = new Xpp3Dom("from");
         from.setValue(fromValue);
-        Xpp3Dom to = new Xpp3Dom("target");
+        Xpp3Dom to = new Xpp3Dom("to");
         to.setValue(toValue);
         Xpp3Dom replacement = new Xpp3Dom("replacement");
         replacement.addChild(from);

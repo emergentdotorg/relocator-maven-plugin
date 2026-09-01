@@ -34,13 +34,13 @@
           <replacements>
             <!-- log4j is declared directly: must NOT be replaced -->
             <replacement>
-              <source>log4j:log4j</source>
-              <target>ch.qos.reload4j:reload4j:1.2.26</target>
+              <from>log4j:log4j</from>
+              <to>ch.qos.reload4j:reload4j:1.2.26</to>
             </replacement>
             <!-- hamcrest-core arrives through junit: must still be replaced -->
             <replacement>
-              <source>org.hamcrest:hamcrest-core</source>
-              <target>org.hamcrest:hamcrest:2.2</target>
+              <from>org.hamcrest:hamcrest-core</from>
+              <to>org.hamcrest:hamcrest:2.2</to>
             </replacement>
           </replacements>
         </configuration>

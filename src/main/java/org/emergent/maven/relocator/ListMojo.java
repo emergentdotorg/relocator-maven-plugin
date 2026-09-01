@@ -15,8 +15,8 @@ import org.apache.maven.project.MavenProject;
 public class ListMojo extends AbstractMojo {
 
     /**
-     * The replacement rules; each {@code <replacement>} has a {@code <source>} ({@code groupId:artifactId},
-     * optionally {@code :version} or {@code :versionRange}) and a {@code <target>}
+     * The replacement rules; each {@code <replacement>} has a {@code <from>} ({@code groupId:artifactId},
+     * optionally {@code :version} or {@code :versionRange}) and a {@code <to>}
      * ({@code groupId:artifactId:version}).
      */
     @Parameter

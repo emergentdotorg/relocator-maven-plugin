@@ -26,8 +26,8 @@
         <configuration>
           <replacements>
             <replacement>
-              <source>org.hamcrest:hamcrest-core</source>
-              <target>org.hamcrest:hamcrest:2.2</target>
+              <from>org.hamcrest:hamcrest-core</from>
+              <to>org.hamcrest:hamcrest:2.2</to>
             </replacement>
           </replacements>
         </configuration>

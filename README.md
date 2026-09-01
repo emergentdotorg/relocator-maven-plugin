@@ -25,8 +25,8 @@ all: replacement happens transparently on every build, before dependency resolut
       <configuration>
         <replacements>
           <replacement>
-            <source>log4j:log4j</source>
-            <target>ch.qos.reload4j:reload4j:1.2.26</target>
+            <from>log4j:log4j</from>
+            <to>ch.qos.reload4j:reload4j:1.2.26</to>
           </replacement>
         </replacements>
       </configuration>
@@ -49,10 +49,10 @@ build, mojo executions, and all. Without it only the diagnostic goals are availa
 
 Each `<replacement>` has two elements:
 
-| Element    | Format                                                                              | Meaning                                                                                                                                                                                                                                                                         |
-|------------|-------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `<source>` | `groupId:artifactId`, `groupId:artifactId:version`, or `groupId:artifactId:[range]` | What to match. GA match is exact. A plain version matches only that exact version; a [version range](https://maven.apache.org/enforcer/enforcer-rules/versionRanges.html) such as `[1.0,2.0)` matches versions inside the range. Without a version part, every version matches. |
-| `<target>` | `groupId:artifactId:version`                                                        | The full coordinates of the replacement. The version is required.                                                                                                                                                                                                               |
+| Element  | Format                                                                              | Meaning                                                                                                                                                                                                                                                                         |
+|----------|-------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `<from>` | `groupId:artifactId`, `groupId:artifactId:version`, or `groupId:artifactId:[range]` | What to match. GA match is exact. A plain version matches only that exact version; a [version range](https://maven.apache.org/enforcer/enforcer-rules/versionRanges.html) such as `[1.0,2.0)` matches versions inside the range. Without a version part, every version matches. |
+| `<to>`   | `groupId:artifactId:version`                                                        | The full coordinates of the replacement. The version is required.                                                                                                                                                                                                               |
 
 ## How it works
 
@@ -98,12 +98,20 @@ Pass `-Drelocator.skip=true` (or set the environment variable `RELOCATOR_SKIP=tr
 
 ## Building
 
+### Toolchains
+
+To generate the Maven toolchains file needed to run the integration tests:
+```bash
+./mvnw toolchains:generate-jdk-toolchains-xml -Dtoolchain.file=$HOME/.m2/toolchains.xml
+```
+
 Java 17 and the Maven wrapper:
 
 ```bash
 ./mvnw verify              # build + unit tests
 ./mvnw verify -Prun-its    # plus end-to-end integration tests (maven-invoker-plugin)
 ```
+
 
 Integration test scenarios live under `src/it/`; each is a self-contained project with a
 `verify.groovy` asserting on the resolved dependency list.

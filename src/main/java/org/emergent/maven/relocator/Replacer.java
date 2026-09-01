@@ -32,7 +32,7 @@ public final class Replacer {
                 if (rule.matches(dependency.getGroupId(), dependency.getArtifactId(), dependency.getVersion())) {
                     String source = dependency.getGroupId() + ":" + dependency.getArtifactId()
                             + (dependency.getVersion() == null ? "" : ":" + dependency.getVersion());
-                    Coordinates target = rule.getTarget();
+                    Coordinates target = rule.getTo();
                     dependency.setGroupId(target.getGroupId());
                     dependency.setArtifactId(target.getArtifactId());
                     dependency.setVersion(target.getVersion());
@@ -53,7 +53,7 @@ public final class Replacer {
             }
             excludeFromCarriers(model, rule, matches.carrierGas);
             boolean injected = injectReplacement(model, rule, matches.widestScope());
-            applied.add(rule.getSource().getGa() + ":" + String.join(",", matches.versions) + " -> " + rule.getTarget()
+            applied.add(rule.getFrom().getGa() + ":" + String.join(",", matches.versions) + " -> " + rule.getTo()
                     + " (transitive via " + String.join(", ", matches.carrierGas)
                     + (injected ? "" : "; target already declared") + ")");
         }
@@ -88,7 +88,7 @@ public final class Replacer {
     }
 
     private static void excludeFromCarriers(Model model, ReplacementRule rule, Set<String> carrierGas) {
-        Coordinates original = rule.getSource();
+        Coordinates original = rule.getFrom();
         for (Dependency dependency : model.getDependencies()) {
             String ga = dependency.getGroupId() + ":" + dependency.getArtifactId();
             if (!carrierGas.contains(ga)) {
@@ -106,7 +106,7 @@ public final class Replacer {
     }
 
     private static boolean injectReplacement(Model model, ReplacementRule rule, String scope) {
-        Coordinates target = rule.getTarget();
+        Coordinates target = rule.getTo();
         boolean alreadyDeclared = model.getDependencies().stream()
                 .anyMatch(dependency -> target.matchesGa(dependency.getGroupId(), dependency.getArtifactId()));
         if (alreadyDeclared) {
