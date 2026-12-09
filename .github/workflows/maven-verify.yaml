@@ -34,7 +34,7 @@ jobs:
       - name: Set up Maven
         uses: stCarolas/setup-maven@v5.1
         with:
-          maven-version: "3.9.9"
+          maven-version: "3.9.16"
 
       - name: Build and test
         run: mvn -B -ntp -e -U clean verify -Prun-its
