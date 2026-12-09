@@ -35,10 +35,10 @@ public final class Replacer {
                   + ":"
                   + dependency.getArtifactId()
                   + (dependency.getVersion() == null ? "" : ":" + dependency.getVersion());
-          Coordinates target = rule.getTo();
-          dependency.setGroupId(target.getGroupId());
-          dependency.setArtifactId(target.getArtifactId());
-          dependency.setVersion(target.getVersion());
+          Coordinates target = rule.to();
+          dependency.setGroupId(target.groupId());
+          dependency.setArtifactId(target.artifactId());
+          dependency.setVersion(target.version());
           applied.add(source + " -> " + target);
           break;
         }
@@ -58,11 +58,11 @@ public final class Replacer {
       excludeFromCarriers(model, rule, matches.carrierGas);
       boolean injected = injectReplacement(model, rule, matches.widestScope());
       applied.add(
-          rule.getFrom().getGa()
+          rule.from().getGa()
               + ":"
               + String.join(",", matches.versions)
               + " -> "
-              + rule.getTo()
+              + rule.to()
               + " (transitive via "
               + String.join(", ", matches.carrierGas)
               + (injected ? "" : "; target already declared")
@@ -102,7 +102,7 @@ public final class Replacer {
 
   private static void excludeFromCarriers(
       Model model, ReplacementRule rule, Set<String> carrierGas) {
-    Coordinates original = rule.getFrom();
+    Coordinates original = rule.from();
     for (Dependency dependency : model.getDependencies()) {
       String ga = dependency.getGroupId() + ":" + dependency.getArtifactId();
       if (!carrierGas.contains(ga)) {
@@ -114,15 +114,15 @@ public final class Replacer {
                   original.matchesGa(exclusion.getGroupId(), exclusion.getArtifactId()));
       if (!alreadyExcluded) {
         Exclusion exclusion = new Exclusion();
-        exclusion.setGroupId(original.getGroupId());
-        exclusion.setArtifactId(original.getArtifactId());
+        exclusion.setGroupId(original.groupId());
+        exclusion.setArtifactId(original.artifactId());
         dependency.addExclusion(exclusion);
       }
     }
   }
 
   private static boolean injectReplacement(Model model, ReplacementRule rule, String scope) {
-    Coordinates target = rule.getTo();
+    Coordinates target = rule.to();
     boolean alreadyDeclared =
         model.getDependencies().stream()
             .anyMatch(dependency ->
@@ -131,9 +131,9 @@ public final class Replacer {
       return false;
     }
     Dependency dependency = new Dependency();
-    dependency.setGroupId(target.getGroupId());
-    dependency.setArtifactId(target.getArtifactId());
-    dependency.setVersion(target.getVersion());
+    dependency.setGroupId(target.groupId());
+    dependency.setArtifactId(target.artifactId());
+    dependency.setVersion(target.version());
     if (!"compile".equals(scope)) {
       dependency.setScope(scope);
     }

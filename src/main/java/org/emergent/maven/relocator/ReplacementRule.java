@@ -18,13 +18,13 @@ public class ReplacementRule {
   public static ReplacementRule of(String sourceSpec, String targetSpec) {
     Coordinates from = Coordinates.parse(sourceSpec);
     Coordinates to = Coordinates.parse(targetSpec);
-    if (to.getVersion() == null) {
+    if (to.version() == null) {
       throw new IllegalArgumentException(
           "Replacement target requires groupId:artifactId:version but got '" + targetSpec + "'");
     }
-    if (isRange(from.getVersion())) {
+    if (isRange(from.version())) {
       try {
-        VersionRange.createFromVersionSpec(from.getVersion());
+        VersionRange.createFromVersionSpec(from.version());
       } catch (InvalidVersionSpecificationException e) {
         throw new IllegalArgumentException("Invalid version range in '" + sourceSpec + "'", e);
       }
@@ -37,7 +37,7 @@ public class ReplacementRule {
   }
 
   private boolean matchesVersion(String version) {
-    String spec = from.getVersion();
+    String spec = from.version();
     if (spec == null) {
       return true;
     }

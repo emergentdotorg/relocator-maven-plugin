@@ -68,11 +68,11 @@
     <version.build-helper-maven-plugin>3.6.1</version.build-helper-maven-plugin>
     <version.central-publishing-maven-plugin>0.12.0</version.central-publishing-maven-plugin>
     <version.errorprone>2.42.0</version.errorprone>
-    <version.flatten-maven-plugin>1.7.3</version.flatten-maven-plugin>
+    <version.flatten-maven-plugin>1.10.1</version.flatten-maven-plugin>
     <version.jacoco-maven-plugin>0.8.16</version.jacoco-maven-plugin>
     <version.jspecify>1.0.0</version.jspecify>
     <version.junit>5.14.4</version.junit>
-    <version.license-maven-plugin>2.9.0</version.license-maven-plugin>
+    <version.license-maven-plugin>2.10.1</version.license-maven-plugin>
     <version.lombok>1.18.48</version.lombok>
     <version.lombok-maven-plugin>1.18.20.0</version.lombok-maven-plugin>
     <version.maven>3.9.16</version.maven>
@@ -85,22 +85,20 @@
     <version.maven-jar-plugin>3.5.1</version.maven-jar-plugin>
     <version.maven-javadoc-plugin>3.12.0</version.maven-javadoc-plugin>
     <version.maven-plugin-plugin>3.16.0</version.maven-plugin-plugin>
-    <version.maven-plugin-testing>3.3.0</version.maven-plugin-testing>
     <version.maven-plugin-tools>3.16.0</version.maven-plugin-tools>
     <version.maven-resolver>1.9.27</version.maven-resolver>
     <version.maven-resources-plugin>3.5.0</version.maven-resources-plugin>
     <version.maven-source-plugin>3.4.0</version.maven-source-plugin>
     <version.maven-surefire-plugin>3.6.1</version.maven-surefire-plugin>
-    <version.maven-toolchains-plugin>3.2.0</version.maven-toolchains-plugin>
     <version.mockito>5.24.0</version.mockito>
-    <version.mrm-maven-plugin>2.1.0</version.mrm-maven-plugin>
+    <version.mrm-maven-plugin>2.1.1</version.mrm-maven-plugin>
     <version.nullaway>0.14.3</version.nullaway>
     <version.plexus-utils>3.6.1</version.plexus-utils>
     <version.sisu-maven-plugin>1.1.2</version.sisu-maven-plugin>
     <version.sisu-plexus>1.0.0</version.sisu-plexus>
     <version.slf4j>1.7.36</version.slf4j>
     <version.spotless-maven-plugin>3.12.0</version.spotless-maven-plugin>
-    <version.versions-maven-plugin>2.25.2</version.versions-maven-plugin>
+    <version.versions-maven-plugin>2.26.0</version.versions-maven-plugin>
   </properties>
 
   <build>
@@ -435,6 +433,19 @@
           <groupId>org.codehaus.mojo</groupId>
           <artifactId>flatten-maven-plugin</artifactId>
           <version>${version.flatten-maven-plugin}</version>
+          <executions>
+            <execution>
+              <id>flatten</id>
+              <goals>
+                <goal>flatten</goal>
+              </goals>
+              <phase>process-resources</phase>
+              <configuration>
+                <flattenMode>oss</flattenMode>
+                <updatePomFile>true</updatePomFile>
+              </configuration>
+            </execution>
+          </executions>
         </plugin>
 
         <plugin>
@@ -551,6 +562,10 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>flatten-maven-plugin</artifactId>
       </plugin>
       <plugin>
         <groupId>org.eclipse.sisu</groupId>
@@ -679,14 +694,6 @@
       <version>${version.maven}</version>
       <scope>test</scope>
     </dependency>
-    <!--
-    <dependency>
-      <groupId>org.apache.maven.plugin-testing</groupId>
-      <artifactId>maven-plugin-testing-harness</artifactId>
-      <version>${version.maven-plugin-testing}</version>
-      <scope>test</scope>
-    </dependency>
-    -->
     <dependency>
       <groupId>org.assertj</groupId>
       <artifactId>assertj-core</artifactId>
@@ -770,116 +777,6 @@
                 </configuration>
               </execution>
             </executions>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-
-    <profile>
-      <id>flatten</id>
-      <activation>
-        <activeByDefault>true</activeByDefault>
-      </activation>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.codehaus.mojo</groupId>
-            <artifactId>flatten-maven-plugin</artifactId>
-            <executions>
-              <execution>
-                <id>clean</id>
-                <goals>
-                  <goal>clean</goal>
-                </goals>
-                <phase>clean</phase>
-              </execution>
-              <execution>
-                <id>flatten</id>
-                <goals>
-                  <goal>flatten</goal>
-                </goals>
-                <phase>process-resources</phase>
-                <configuration>
-                  <flattenMode>oss</flattenMode>
-                  <updatePomFile>true</updatePomFile>
-                </configuration>
-              </execution>
-            </executions>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-
-    <profile>
-      <id>versions</id>
-      <activation>
-        <activeByDefault>true</activeByDefault>
-      </activation>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.codehaus.mojo</groupId>
-            <artifactId>versions-maven-plugin</artifactId>
-            <configuration>
-              <ruleSet>
-                <rules>
-                  <rule>
-                    <groupId>org.apache.maven</groupId>
-                    <ignoreVersion>
-                      <type>range</type>
-                      <version>(${version.maven},)</version>
-                    </ignoreVersion>
-                  </rule>
-                  <rule>
-                    <groupId>org.apache.maven.resolver</groupId>
-                    <ignoreVersion>
-                      <type>range</type>
-                      <version>(${version.maven-resolver},)</version>
-                    </ignoreVersion>
-                  </rule>
-                  <rule>
-                    <groupId>org.eclipse.sisu</groupId>
-                    <artifactId>org.eclipse.sisu.plexus</artifactId>
-                    <ignoreVersion>
-                      <type>range</type>
-                      <version>(${version.sisu-plexus},)</version>
-                    </ignoreVersion>
-                  </rule>
-                  <rule>
-                    <groupId>org.codehaus.plexus</groupId>
-                    <artifactId>plexus-utils</artifactId>
-                    <ignoreVersion>
-                      <type>range</type>
-                      <version>(${version.plexus-utils},)</version>
-                    </ignoreVersion>
-                  </rule>
-                  <rule>
-                    <groupId>org.junit</groupId>
-                    <ignoreVersions>
-                      <ignoreVersion>
-                        <type>range</type>
-                        <version>[5.9999,)</version>
-                      </ignoreVersion>
-                    </ignoreVersions>
-                  </rule>
-                  <rule>
-                    <groupId>org.slf4j</groupId>
-                    <ignoreVersion>
-                      <type>range</type>
-                      <version>(${version.slf4j},)</version>
-                    </ignoreVersion>
-                  </rule>
-                  <rule>
-                    <ignoreVersions>
-                      <ignoreVersion>
-                        <type>regex</type>
-                        <version>.*-(M|SNAPSHOT|alpha|beta|rc)(-)?\d*</version>
-                      </ignoreVersion>
-                    </ignoreVersions>
-                  </rule>
-                </rules>
-              </ruleSet>
-            </configuration>
           </plugin>
         </plugins>
       </build>
@@ -973,6 +870,81 @@
                 <phase>process-sources</phase>
               </execution>
             </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+
+    <profile>
+      <id>versions</id>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>versions-maven-plugin</artifactId>
+            <configuration>
+              <ruleSet>
+                <rules>
+                  <rule>
+                    <groupId>org.apache.maven</groupId>
+                    <ignoreVersion>
+                      <type>range</type>
+                      <version>(${version.maven},)</version>
+                    </ignoreVersion>
+                  </rule>
+                  <rule>
+                    <groupId>org.apache.maven.resolver</groupId>
+                    <ignoreVersion>
+                      <type>range</type>
+                      <version>(${version.maven-resolver},)</version>
+                    </ignoreVersion>
+                  </rule>
+                  <rule>
+                    <groupId>org.eclipse.sisu</groupId>
+                    <artifactId>org.eclipse.sisu.plexus</artifactId>
+                    <ignoreVersion>
+                      <type>range</type>
+                      <version>(${version.sisu-plexus},)</version>
+                    </ignoreVersion>
+                  </rule>
+                  <rule>
+                    <groupId>org.codehaus.plexus</groupId>
+                    <artifactId>plexus-utils</artifactId>
+                    <ignoreVersion>
+                      <type>range</type>
+                      <version>(${version.plexus-utils},)</version>
+                    </ignoreVersion>
+                  </rule>
+                  <rule>
+                    <groupId>org.junit</groupId>
+                    <ignoreVersions>
+                      <ignoreVersion>
+                        <type>range</type>
+                        <version>[5.9999,)</version>
+                      </ignoreVersion>
+                    </ignoreVersions>
+                  </rule>
+                  <rule>
+                    <groupId>org.slf4j</groupId>
+                    <ignoreVersion>
+                      <type>range</type>
+                      <version>(${version.slf4j},)</version>
+                    </ignoreVersion>
+                  </rule>
+                  <rule>
+                    <ignoreVersions>
+                      <ignoreVersion>
+                        <type>regex</type>
+                        <version>.*-(M|SNAPSHOT|alpha|beta|rc)(-)?\d*</version>
+                      </ignoreVersion>
+                    </ignoreVersions>
+                  </rule>
+                </rules>
+              </ruleSet>
+            </configuration>
           </plugin>
         </plugins>
       </build>

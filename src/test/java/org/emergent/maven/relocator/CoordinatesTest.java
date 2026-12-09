@@ -10,23 +10,23 @@ class CoordinatesTest {
   @Test
   void parsesGroupIdArtifactId() {
     Coordinates coordinates = Coordinates.parse("log4j:log4j");
-    assertThat(coordinates.getGroupId()).isEqualTo("log4j");
-    assertThat(coordinates.getArtifactId()).isEqualTo("log4j");
-    assertThat(coordinates.getVersion()).isNull();
+    assertThat(coordinates.groupId()).isEqualTo("log4j");
+    assertThat(coordinates.artifactId()).isEqualTo("log4j");
+    assertThat(coordinates.version()).isNull();
     assertThat(coordinates.getGa()).isEqualTo("log4j:log4j");
   }
 
   @Test
   void parsesFullCoordinates() {
     Coordinates coordinates = Coordinates.parse("ch.qos.reload4j:reload4j:1.2.26");
-    assertThat(coordinates.getVersion()).isEqualTo("1.2.26");
+    assertThat(coordinates.version()).isEqualTo("1.2.26");
     assertThat(coordinates).hasToString("ch.qos.reload4j:reload4j:1.2.26");
   }
 
   @Test
   void parsesVersionRange() {
     Coordinates coordinates = Coordinates.parse("log4j:log4j:[1.0,2.0)");
-    assertThat(coordinates.getVersion()).isEqualTo("[1.0,2.0)");
+    assertThat(coordinates.version()).isEqualTo("[1.0,2.0)");
   }
 
   @Test
