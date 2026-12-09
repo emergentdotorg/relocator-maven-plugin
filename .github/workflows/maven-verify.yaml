@@ -23,6 +23,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # tags and history are needed to determine the version
+          fetch-depth: 0
 
       - name: Set up JDK
         uses: actions/setup-java@v6
