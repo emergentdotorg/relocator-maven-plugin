@@ -26,8 +26,8 @@
         <configuration>
           <replacements>
             <replacement>
-              <source>log4j:log4j</source>
-              <target>ch.qos.reload4j:reload4j:1.2.26</target>
+              <from>log4j:log4j</from>
+              <to>ch.qos.reload4j:reload4j:1.2.26</to>
             </replacement>
           </replacements>
         </configuration>
