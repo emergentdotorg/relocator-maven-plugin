@@ -110,8 +110,9 @@ public final class Replacer {
       }
       boolean alreadyExcluded =
           dependency.getExclusions().stream()
-              .anyMatch(exclusion ->
-                  original.matchesGa(exclusion.getGroupId(), exclusion.getArtifactId()));
+              .anyMatch(
+                  exclusion ->
+                      original.matchesGa(exclusion.getGroupId(), exclusion.getArtifactId()));
       if (!alreadyExcluded) {
         Exclusion exclusion = new Exclusion();
         exclusion.setGroupId(original.groupId());
@@ -125,8 +126,9 @@ public final class Replacer {
     Coordinates target = rule.to();
     boolean alreadyDeclared =
         model.getDependencies().stream()
-            .anyMatch(dependency ->
-                target.matchesGa(dependency.getGroupId(), dependency.getArtifactId()));
+            .anyMatch(
+                dependency ->
+                    target.matchesGa(dependency.getGroupId(), dependency.getArtifactId()));
     if (alreadyDeclared) {
       return false;
     }
